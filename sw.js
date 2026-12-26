@@ -1,6 +1,6 @@
 // Nyeste udgave fra nettet; uden net bruges den gemte. Hæv VERSION, når filer ændres.
-const VERSION = 'murertimer-1';
-const FILER = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'murertimer-2';
+const FILER = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/navn-180.png', 'icons/navn-192.png', 'icons/navn-512.png', 'icons/navn-rund-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILER.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(n => Promise.all(n.filter(x => x.startsWith('murertimer-') && x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 async function hent(req) {
