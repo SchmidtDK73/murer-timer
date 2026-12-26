@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Murertimer</title>
+<meta name="description" content="Timer hos kunder for murer Jesper Svenstrup">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#9c3a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Murertimer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="ind">
+    <p id="firma">Murer Jesper Svenstrup</p>
+    <h1 id="sted" aria-live="polite">Hvor er du?</h1>
+    <p id="stedinfo">Slå GPS til, så finder appen kunden.</p>
+    <button id="gps" type="button">Slå GPS til</button>
+  </div>
+</header>
+
+<main class="ind">
+  <form id="form" autocomplete="off" novalidate>
+    <h2 id="formtitel">Skriv timer</h2>
+
+    <label for="kunde">Kunde</label>
+    <input id="kunde" type="text" maxlength="80" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Kundens navn">
+    <div id="forslag" class="valg"></div>
+
+    <label for="timer">Timer</label>
+    <div class="timer">
+      <button id="minus" type="button" aria-label="En halv time mindre">−</button>
+      <input id="timer" type="text" inputmode="decimal" maxlength="5" enterkeyhint="done" placeholder="0">
+      <button id="plus" type="button" aria-label="En halv time mere">+</button>
+    </div>
+
+    <label for="dato">Dag</label>
+    <input id="dato" type="date">
+
+    <label class="flueben" id="herlinje" hidden><input id="her" type="checkbox"><span>Jeg er hos kunden nu<small>Så husker appen stedet til næste gang.</small></span></label>
+
+    <p id="fejl" role="alert" hidden></p>
+    <button id="gem" class="stor" type="submit">Gem timer</button>
+    <div id="retknapper" hidden><button id="annuller" type="button">Fortryd</button><button id="slet" type="button" class="fare">Slet</button></div>
+  </form>
+
+  <section>
+    <div class="maaned">
+      <button id="forrige" type="button" aria-label="Forrige måned">‹</button>
+      <div><h2 id="maanedsnavn"></h2><p id="sum"></p></div>
+      <button id="naeste" type="button" aria-label="Næste måned">›</button>
+    </div>
+    <div class="faner">
+      <button id="fane-dage" type="button" aria-pressed="true">Dag for dag</button>
+      <button id="fane-kunder" type="button" aria-pressed="false">Pr. kunde</button>
+    </div>
+    <div id="liste"></div>
+  </section>
+
+  <section class="kopi">
+    <h2>Sikkerhedskopi</h2>
+    <p>Timerne ligger kun på denne telefon. Send en kopi til dig selv en gang imellem. Den kan åbnes i Excel og hentes ind igen her.</p>
+    <p id="sidstekopi"></p>
+    <div class="to"><button id="send" type="button">Send kopi</button><button id="hent" type="button">Hent kopi ind</button></div>
+    <input id="fil" type="file" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden>
+  </section>
+
+  <footer>Adressen slås op hos OpenStreetMap, som får stedet, men ikke kunde eller timer. Adresser: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</footer>
+</main>
+
+<div id="besked" role="status" hidden><span id="beskedtekst"></span><button id="fortryd" type="button">Fortryd</button></div>
+<script src="app.js"></script>
+</body>
+</html>
