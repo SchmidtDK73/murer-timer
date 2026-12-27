@@ -135,18 +135,38 @@ function laesTimer() {
   const s = $('timer').value.trim().replace(',', '.');
   return /^(\d+\.?\d*|\.\d+)$/.test(s) ? Math.round(+s * 100) / 100 : NaN;
 }
+// Hver time er en mursten, 8 i hvert skifte. Hvert andet skifte er forskudt som i en rigtig mur.
+function visTimer() {
+  const n = Math.min(24, laesTimer() || 0);
+  let h = '';
+  for (let r = 0; r < Math.max(1, Math.ceil(n / 8)); r++) {
+    let fra = r * 8;
+    h += '<div>' + (r % 2 ? [.5, 1, 1, 1, 1, 1, 1, 1, .5] : Array(8).fill(1)).map(b => {
+      const fyld = Math.min(1, Math.max(0, (n - fra) / b)); fra += b;
+      return `<i style="flex:${b} 1 0"><b style="width:${fyld * 100}%"></b></i>`;
+    }).join('') + '</div>';
+  }
+  $('mur').innerHTML = h;
+  for (const k of $('hurtig').children) k.setAttribute('aria-pressed', +k.dataset.timer === n);
+}
+const igaar = () => { const d = new Date(); d.setDate(d.getDate() - 1); return iso(d); };
+function visDag() {
+  $('idag').setAttribute('aria-pressed', $('dato').value === idag());
+  $('igaar').setAttribute('aria-pressed', $('dato').value === igaar());
+}
+function vaelgDag(d) { $('dato').value = d; $('dato').onchange(); }
 function skift(d) {
   const n = laesTimer() || 0;
   const ny = d > 0 ? Math.floor(n * 2 + 1) / 2 : Math.ceil(n * 2 - 1) / 2;
   $('timer').value = tal(Math.min(24, Math.max(0, ny)));
-  $('fejl').hidden = true;
+  $('fejl').hidden = true; visTimer();
 }
 function nulstil() {
   retter = null; kundeRoert = datoRoert = herRoert = false;
   $('timer').value = ''; $('dato').value = idag();
   $('formtitel').textContent = 'Skriv timer'; $('gem').textContent = 'Gem timer';
   $('retknapper').hidden = true; $('fejl').hidden = true;
-  foreslaa();
+  visTimer(); visDag(); foreslaa();
 }
 function fejl(t, felt) { $('fejl').textContent = t; $('fejl').hidden = false; if (felt) $(felt).focus(); }
 $('form').onsubmit = e => {
@@ -180,9 +200,15 @@ $('forslag').onclick = e => {
   const n = e.target.dataset.navn; if (!n) return;
   $('kunde').value = n; kundeRoert = true; $('fejl').hidden = true; visForslag(); visHer();
 };
-$('dato').onchange = () => { datoRoert = true; $('fejl').hidden = true; visHer(); };
+$('dato').onchange = () => { datoRoert = true; $('fejl').hidden = true; visDag(); visHer(); };
+$('idag').onclick = () => vaelgDag(idag());
+$('igaar').onclick = () => vaelgDag(igaar());
 $('her').onchange = () => { herRoert = true; };
-$('timer').oninput = () => { $('fejl').hidden = true; };
+$('timer').oninput = () => { $('fejl').hidden = true; visTimer(); };
+$('hurtig').onclick = e => {
+  const n = e.target.dataset.timer; if (!n) return;
+  $('timer').value = tal(+n); $('fejl').hidden = true; visTimer();
+};
 $('minus').onclick = () => skift(-1);
 $('plus').onclick = () => skift(1);
 $('annuller').onclick = nulstil;
@@ -199,7 +225,7 @@ function ret(id) {
   $('kunde').value = p.kunde; $('timer').value = tal(p.timer); $('dato').value = p.dato;
   $('formtitel').textContent = 'Ret timer'; $('gem').textContent = 'Gem rettelsen';
   $('retknapper').hidden = false; $('fejl').hidden = true;
-  visForslag(); visHer();
+  visTimer(); visDag(); visForslag(); visHer();
   $('form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
 
@@ -223,10 +249,10 @@ function visListe() {
     `<h3><span>${stort(somDato(dag).toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' }))}</span>${a.length > 1 ? `<span>I alt ${tal(sum(a))}</span>` : ''}</h3>` +
     a.map(p => `<button type="button" class="linje" data-id="${esc(p.id)}"><span>${esc(p.kunde)}${p.adresse ? `<small>${esc(p.adresse)}</small>` : ''}</span><b>${tal(p.timer)} t</b></button>`).join('')).join('') +
     '<p class="tom">Tryk på en linje for at rette eller slette.</p>';
-  else $('liste').innerHTML = [...grupper.values()].sort((a, b) => sum(b) - sum(a)).map(a => {
+  else { const mest = Math.max(...[...grupper.values()].map(sum)); $('liste').innerHTML = [...grupper.values()].sort((a, b) => sum(b) - sum(a)).map(a => {
     const dage = new Set(a.map(p => p.dato)).size;
-    return `<div class="linje"><span>${esc(a[0].kunde)}<small>${dage} ${dage === 1 ? 'dag' : 'dage'}</small></span><b>${tal(sum(a))} t</b></div>`;
-  }).join('');
+    return `<div class="linje"><span>${esc(a[0].kunde)}<small>${dage} ${dage === 1 ? 'dag' : 'dage'}</small></span><b>${tal(sum(a))} t</b><i class="andel" style="width:${sum(a) / mest * 100}%"></i></div>`;
+  }).join(''); }
 }
 $('liste').onclick = e => { const l = e.target.closest('[data-id]'); if (l) ret(l.dataset.id); };
 function bladr(n) { const d = somDato(maaned + '-01'); d.setMonth(d.getMonth() + n); maaned = iso(d).slice(0, 7); visListe(); }
@@ -322,6 +348,7 @@ document.addEventListener('visibilitychange', () => {
     if (maaned === sidstDag.slice(0, 7)) maaned = idag().slice(0, 7);
     sidstDag = idag();
     if (!retter && !datoRoert) $('dato').value = idag();
+    visDag();
     visListe();
   }
   if (indst.gps && (!pos || Date.now() - pos.tid > 60e3)) { visSted(); findSted(); }

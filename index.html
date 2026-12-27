@@ -39,8 +39,13 @@
       <input id="timer" type="text" inputmode="decimal" maxlength="5" enterkeyhint="done" placeholder="0">
       <button id="plus" type="button" aria-label="En halv time mere">+</button>
     </div>
+    <div id="mur" aria-hidden="true"></div>
+    <div id="hurtig" class="hurtig" role="group" aria-label="Vælg timer hurtigt">
+      <button type="button" data-timer="4">4</button><button type="button" data-timer="6">6</button><button type="button" data-timer="7.5">7,5</button><button type="button" data-timer="8">8</button>
+    </div>
 
     <label for="dato">Dag</label>
+    <div class="to dage"><button id="idag" type="button">I dag</button><button id="igaar" type="button">I går</button></div>
     <input id="dato" type="date">
 
     <label class="flueben" id="herlinje" hidden><input id="her" type="checkbox"><span>Jeg er hos kunden nu<small>Så husker appen stedet til næste gang.</small></span></label>
